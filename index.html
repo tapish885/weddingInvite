@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aarav &amp; Meera – Wedding Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f6efe3;--gold:#e0b869;--deep:#0f2a24;--panel:rgba(10,28,23,.88)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Jost,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:var(--deep) center/cover fixed no-repeat;transition:background .6s}
+body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:0}
+main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:12vh 20px 90px;text-align:center}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.intro{letter-spacing:.2em;font-size:.95rem;opacity:.85}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clamp(3rem,13vw,6.5rem);line-height:1;margin:.25em 0}
+h1 em{color:var(--gold);font-size:.55em;padding:0 .15em}
+.date{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.6rem}
+.msg{max-width:520px;margin:1.2rem auto;line-height:1.7;font-weight:300}
+#count{display:flex;justify-content:center;gap:clamp(12px,4vw,34px);margin:2.2rem 0 3.5rem}
+#count div{min-width:64px}
+#count b{display:block;font:600 2.4rem "Cormorant Garamond",serif;color:var(--gold)}
+#count span{font-size:.8rem;opacity:.8}
+h2{font:400 2.4rem "Cormorant Garamond",serif;margin:0 0 1.4rem}
+.event{display:flex;align-items:center;gap:16px;text-align:left;padding:18px 0;border-top:1px solid rgba(224,184,105,.45);animation:rise .7s both}
+.event:last-child{border-bottom:1px solid rgba(224,184,105,.45)}
+.event time{min-width:96px;color:var(--gold);font:600 1.15rem "Cormorant Garamond",serif}
+.event .t{font:600 1.35rem "Cormorant Garamond",serif}
+.event .p{font-weight:300;opacity:.85;font-size:.95rem}
+.event .x{margin-left:auto;display:none}
+body.edit .event .x{display:block}
+.empty{opacity:.8;font-style:italic}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-in{animation:rise 1.2s both}
+body.noanim *{animation:none!important}
+/* floating particles */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#fx i{position:absolute;top:-8vh;font-style:normal;animation:fall linear infinite;opacity:.85}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+/* controls */
+.fab{position:fixed;z-index:6;right:14px;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);font-size:1.2rem;cursor:pointer}
+#musicBtn{bottom:14px}#gear{bottom:68px}
+button,select,input{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#panel{position:fixed;z-index:7;top:0;right:0;height:100%;width:min(380px,100%);background:var(--panel);backdrop-filter:blur(8px);padding:20px;overflow-y:auto;transform:translateX(105%);transition:transform .35s;text-align:left}
+#panel.open{transform:none}
+#panel h3{font:600 1.5rem "Cormorant Garamond",serif;margin:1.4rem 0 .6rem;color:var(--gold)}
+#panel label{display:block;font-size:.85rem;margin:.6rem 0 .2rem;opacity:.85}
+#panel input,#panel select{width:100%;padding:9px;border-radius:6px;border:1px solid #476;background:#0b1d19;color:var(--ink)}
+.btn{margin-top:.6rem;padding:9px 14px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#222;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:var(--gold)}
+.x{background:none;border:1px solid #c66;color:#f99;border-radius:6px;padding:6px 10px;cursor:pointer}
+#swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#swatches button{height:46px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+#swatches button.on{border-color:var(--gold)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+small{opacity:.7;display:block;margin-top:6px;line-height:1.4}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+<audio id="aud" loop></audio>
+
+<main>
+  <p class="intro hero-in" id="vIntro"></p>
+  <h1 class="hero-in" id="vNames"></h1>
+  <div class="date hero-in" id="vDate"></div>
+  <p class="msg hero-in" id="vMsg"></p>
+  <div id="count" aria-live="off"></div>
+  <h2>Celebrations</h2>
+  <div id="events"></div>
+</main>
+
+<button class="fab" id="musicBtn" title="Play / pause music" aria-label="Play or pause music">♪</button>
+<button class="fab" id="gear" title="Customize" aria-label="Open customize panel">✎</button>
+
+<aside id="panel" aria-label="Customize">
+  <div class="row"><h3 style="margin:0">Customize</h3><button class="btn ghost" id="close" style="margin:0;flex:0 0 auto">Close</button></div>
+
+  <h3>Couple &amp; message</h3>
+  <label>Names (e.g. Aarav &amp; Meera)</label><input id="iNames">
+  <label>Short line above the names</label><input id="iIntro">
+  <label>Wedding date and time</label><input id="iDate" type="datetime-local">
+  <label>Message to guests</label><input id="iMsg">
+
+  <h3>Events</h3>
+  <label>Event name</label><input id="eTitle" placeholder="Mehendi, Sangeet, Wedding…">
+  <label>Date and time</label><input id="eWhen" type="datetime-local">
+  <label>Place</label><input id="ePlace" placeholder="Venue, city">
+  <button class="btn" id="addEv">Add event</button>
+  <small>To delete an event, press Delete next to it on the page.</small>
+
+  <h3>Background</h3>
+  <div id="swatches"></div>
+  <label>Or use your own image (upload)</label><input type="file" id="bgFile" accept="image/*">
+  <label>Or image link / file name</label><input id="bgUrl" placeholder="https://… or photo.jpg">
+  <button class="btn ghost" id="setBgUrl">Use this image</button>
+
+  <h3>Animation</h3>
+  <label>Falling effect</label>
+  <select id="fxType"><option value="petals">Flower petals</option><option value="hearts">Hearts</option><option value="sparkles">Sparkles</option><option value="none">None</option></select>
+
+  <h3>Music</h3>
+  <label>Pick a song from your device (this visit only)</label><input type="file" id="musFile" accept="audio/*">
+  <label>Or song link / file name</label><input id="musUrl" placeholder="song.mp3 or https://…mp3">
+  <button class="btn ghost" id="setMus">Use this song</button>
+  <small>Your changes are saved in this browser. For guests to see them, set the defaults inside the file (see CONFIG at the top of the script).</small>
+  <button class="btn ghost" id="reset">Reset everything</button>
+</aside>
+
+<script>
+/* ===== CONFIG: edit these defaults so every guest sees them ===== */
+const EDIT_ENABLED = true;           // set to false before sharing to hide the customize buttons
+const DEFAULTS = {
+  names: "Aarav & Meera",
+  intro: "Together with our families, we invite you to the wedding of",
+  date: "2027-02-14T18:00",
+  msg: "Come celebrate with us. Your blessings and your presence will make our day.",
+  events: [
+    {id:1,title:"Mehendi",when:"2027-02-12T16:00",place:"Family Residence, Jaipur"},
+    {id:2,title:"Sangeet",when:"2027-02-13T19:00",place:"Garden Lawn, Jaipur"},
+    {id:3,title:"Wedding & Pheras",when:"2027-02-14T18:00",place:"Palace Grounds, Jaipur"},
+    {id:4,title:"Reception",when:"2027-02-15T20:00",place:"Grand Hall, Jaipur"}
+  ],
+  bg: 0, bgImage: "", fx: "petals", music: ""   // music e.g. "song.mp3" placed next to this file
+};
+const BGS = [
+  "linear-gradient(160deg,#0f2a24,#1c4a3f 55%,#0b1d19)",
+  "linear-gradient(160deg,#3a0f25,#7a2346 60%,#2a0818)",
+  "linear-gradient(160deg,#1a1646,#3b2f7a 60%,#0e0c2b)",
+  "linear-gradient(160deg,#5b2a12,#b3651f 60%,#3a1a0a)",
+  "linear-gradient(160deg,#41223a,#c78a8f 60%,#4a2a3a)",
+  "linear-gradient(160deg,#10222f,#2e5d73 60%,#0b1822)",
+  "radial-gradient(circle at 50% 20%,#7a5a1e,#2a1d08 70%)",
+  "linear-gradient(160deg,#222,#444 60%,#111)"
+];
+/* ================================================================ */
+const KEY="weddingInviteV1", $=id=>document.getElementById(id);
+let S;
+try{S=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=structuredClone(DEFAULTS)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("This image is too large to save. Try a smaller one, or use a file name instead.")}};
+const fmt=(d,o)=>new Date(d).toLocaleString("en-IN",o);
+
+function render(){
+  document.title=S.names+" – Wedding Invitation";
+  $("vIntro").textContent=S.intro;
+  $("vNames").innerHTML=S.names.replace(/&amp;|&/,"<em>&amp;</em>").replace(/<(?!\/?em)/g,"&lt;");
+  $("vDate").textContent=fmt(S.date,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
+  $("vMsg").textContent=S.msg;
+  // events
+  const list=[...S.events].sort((a,b)=>new Date(a.when)-new Date(b.when));
+  const box=$("events"); box.innerHTML="";
+  if(!list.length){box.innerHTML='<p class="empty">Event details will be shared soon.</p>'}
+  list.forEach((e,i)=>{
+    const d=document.createElement("div");d.className="event";d.style.animationDelay=i*.12+"s";
+    const t=document.createElement("time");t.innerHTML=fmt(e.when,{day:"numeric",month:"short"})+"<br><small style='font:300 .85rem Jost'>"+fmt(e.when,{hour:"numeric",minute:"2-digit"})+"</small>";
+    const w=document.createElement("div");
+    const a=document.createElement("div");a.className="t";a.textContent=e.title;
+    const p=document.createElement("div");p.className="p";p.textContent=e.place;
+    w.append(a,p);
+    const x=document.createElement("button");x.className="x";x.textContent="Delete";x.onclick=()=>{S.events=S.events.filter(v=>v.id!==e.id);save();render()};
+    d.append(t,w,x);box.append(d);
+  });
+  // background
+  if(S.bgImage){document.body.style.background=`url("${S.bgImage}") center/cover fixed no-repeat`}
+  else{document.body.style.background=BGS[S.bg]||BGS[0];document.body.style.backgroundAttachment="fixed"}
+  document.querySelectorAll("#swatches button").forEach((b,i)=>b.classList.toggle("on",!S.bgImage&&i===S.bg));
+  fx();
+}
+
+// countdown
+function tick(){
+  let ms=new Date(S.date)-Date.now();
+  if(isNaN(ms))return;
+  if(ms<=0){$("count").innerHTML='<div class="serif" style="font-size:1.8rem;color:var(--gold)">Today is the day!</div>';return}
+  const v=[["Days",86400000],["Hours",3600000],["Minutes",60000],["Seconds",1000]];
+  $("count").innerHTML=v.map(([n,u])=>{const x=Math.floor(ms/u);ms-=x*u;return `<div><b>${String(x).padStart(2,"0")}</b><span>${n}</span></div>`}).join("");
+}
+setInterval(tick,1000);
+
+// falling effect
+const SETS={petals:["🌸","🌺","🏵️"],hearts:["💛","🤍","💗"],sparkles:["✨","⭐","·"]};
+function fx(){
+  const f=$("fx");f.innerHTML="";
+  const set=SETS[S.fx];if(!set)return;
+  for(let i=0;i<22;i++){
+    const e=document.createElement("i");
+    e.textContent=set[i%set.length];
+    e.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*16}px;animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*18}s;--dx:${(Math.random()*160-80)}px;--r:${Math.random()*720-360}deg`;
+    f.append(e);
+  }
+}
+
+// music
+const aud=$("aud");
+function setMusic(src){S.music=src||"";aud.src=S.music;}
+$("musicBtn").onclick=()=>{
+  if(!aud.src){ if(EDIT_ENABLED){$("panel").classList.add("open");} return; }
+  aud.paused?aud.play().catch(()=>alert("Could not play this song. Check the file name or link.")):aud.pause();
+};
+aud.onplay=()=>$("musicBtn").textContent="❚❚";
+aud.onpause=()=>$("musicBtn").textContent="♪";
+if(S.music)aud.src=S.music;
+$("musFile").onchange=e=>{const f=e.target.files[0];if(!f)return;aud.src=URL.createObjectURL(f);aud.play();};
+$("setMus").onclick=()=>{const v=$("musUrl").value.trim();if(!v)return;setMusic(v);save();aud.play().catch(()=>{})};
+// browsers block autoplay: start music on the first tap if a song is set
+document.addEventListener("click",function once(e){if(aud.src&&aud.paused&&!e.target.closest(".fab,#panel")){aud.play().catch(()=>{});}document.removeEventListener("click",once)});
+
+// panel wiring
+if(!EDIT_ENABLED){$("gear").remove();$("panel").remove()}
+else{
+  $("gear").onclick=()=>{$("panel").classList.toggle("open");document.body.classList.toggle("edit",$("panel").classList.contains("open"))};
+  $("close").onclick=()=>{$("panel").classList.remove("open");document.body.classList.remove("edit")};
+  const bind=(id,k)=>{const el=$(id);el.value=S[k];el.oninput=()=>{S[k]=el.value;save();render();tick()}};
+  bind("iNames","names");bind("iIntro","intro");bind("iDate","date");bind("iMsg","msg");
+  $("fxType").value=S.fx;$("fxType").onchange=e=>{S.fx=e.target.value;save();fx()};
+  $("addEv").onclick=()=>{
+    const t=$("eTitle").value.trim(),w=$("eWhen").value;
+    if(!t||!w){alert("Please enter an event name and date.");return}
+    S.events.push({id:Date.now(),title:t,when:w,place:$("ePlace").value.trim()});
+    $("eTitle").value=$("ePlace").value="";save();render();
+  };
+  BGS.forEach((g,i)=>{const b=document.createElement("button");b.style.background=g;b.setAttribute("aria-label","Background "+(i+1));b.onclick=()=>{S.bg=i;S.bgImage="";save();render()};$("swatches").append(b)});
+  $("bgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.bgImage=r.result;save();render()};r.readAsDataURL(f)};
+  $("setBgUrl").onclick=()=>{const v=$("bgUrl").value.trim();if(v){S.bgImage=v;save();render()}};
+  $("reset").onclick=()=>{if(confirm("Reset all changes?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+}
+if(S.bgImage===""&&false){} // placeholder kept minimal
+render();tick();
+// show saved background after swatches exist
+render();
+</script>
+</body>
+</html>
