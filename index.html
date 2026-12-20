@@ -106,7 +106,9 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.4}
   <label>Pick a song from your device (this visit only)</label><input type="file" id="musFile" accept="audio/*">
   <label>Or song link / file name</label><input id="musUrl" placeholder="song.mp3 or https://…mp3">
   <button class="btn ghost" id="setMus">Use this song</button>
-  <small>Your changes are saved in this browser. For guests to see them, set the defaults inside the file (see CONFIG at the top of the script).</small>
+  <h3>Publish for all guests</h3>
+  <small>Your changes are saved only on this device. To show them to every guest: press the button, then upload the downloaded index.html to GitHub (Add file → Upload files → Commit changes).</small>
+  <button class="btn" id="dl">Download updated index.html</button>
   <button class="btn ghost" id="reset">Reset everything</button>
   <button class="btn ghost" id="lockOwner">Hide owner tools on this device</button>
 </aside>
@@ -120,6 +122,14 @@ try{
   if(location.hash==="#"+OWNER_KEY){localStorage.setItem("weddingOwner","1");history.replaceState(null,"",location.pathname+location.search)}
   EDIT_ENABLED = localStorage.getItem("weddingOwner")==="1";
 }catch(e){}
+// Also works when you add the secret to a page that is already open
+window.addEventListener("hashchange",()=>{
+  if(location.hash==="#"+OWNER_KEY){
+    try{localStorage.setItem("weddingOwner","1")}catch(e){}
+    history.replaceState(null,"",location.pathname+location.search);
+    location.reload();
+  }
+});
 const DEFAULTS = {
   names: "Aarav & Meera",
   intro: "Together with our families, we invite you to the wedding of",
@@ -232,6 +242,18 @@ else{
   BGS.forEach((g,i)=>{const b=document.createElement("button");b.style.background=g;b.setAttribute("aria-label","Background "+(i+1));b.onclick=()=>{S.bg=i;S.bgImage="";save();render()};$("swatches").append(b)});
   $("bgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.bgImage=r.result;save();render()};r.readAsDataURL(f)};
   $("setBgUrl").onclick=()=>{const v=$("bgUrl").value.trim();if(v){S.bgImage=v;save();render()}};
+  $("dl").onclick=async()=>{
+    const o={...S};
+    if(String(o.bgImage).startsWith("data:")){o.bgImage="";alert("An uploaded background photo can't be saved inside the file. Upload the photo to GitHub, type its file name in the Background box, then download again.")}
+    const code="const DEFAULTS = "+JSON.stringify(o,null,2)+";";
+    try{
+      const src=await (await fetch(location.pathname,{cache:"no-store"})).text();
+      const out=src.replace(/const DEFAULTS = \{[\s\S]*?\n\};/,()=>code);
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));a.download="index.html";a.click();
+    }catch(e){
+      navigator.clipboard.writeText(code).then(()=>alert("Could not build the file here, so the settings code was copied. Paste it over the DEFAULTS block in index.html."),()=>prompt("Copy this code:",code));
+    }
+  };
   $("lockOwner").onclick=()=>{try{localStorage.removeItem("weddingOwner")}catch(e){}location.reload()};
   $("reset").onclick=()=>{if(confirm("Reset all changes?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 }
