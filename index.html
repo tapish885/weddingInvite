@@ -108,11 +108,18 @@ small{opacity:.7;display:block;margin-top:6px;line-height:1.4}
   <button class="btn ghost" id="setMus">Use this song</button>
   <small>Your changes are saved in this browser. For guests to see them, set the defaults inside the file (see CONFIG at the top of the script).</small>
   <button class="btn ghost" id="reset">Reset everything</button>
+  <button class="btn ghost" id="lockOwner">Hide owner tools on this device</button>
 </aside>
 
 <script>
 /* ===== CONFIG: edit these defaults so every guest sees them ===== */
-const EDIT_ENABLED = true;           // set to false before sharing to hide the customize buttons
+const OWNER_KEY = "change-this-secret";   // CHANGE THIS to your own secret word (letters/numbers only)
+let EDIT_ENABLED = false;                 // guests never see the edit tools
+try{
+  // Open  yoursite/#change-this-secret  once on your device to unlock the tools there
+  if(location.hash==="#"+OWNER_KEY){localStorage.setItem("weddingOwner","1");history.replaceState(null,"",location.pathname+location.search)}
+  EDIT_ENABLED = localStorage.getItem("weddingOwner")==="1";
+}catch(e){}
 const DEFAULTS = {
   names: "Aarav & Meera",
   intro: "Together with our families, we invite you to the wedding of",
@@ -225,6 +232,7 @@ else{
   BGS.forEach((g,i)=>{const b=document.createElement("button");b.style.background=g;b.setAttribute("aria-label","Background "+(i+1));b.onclick=()=>{S.bg=i;S.bgImage="";save();render()};$("swatches").append(b)});
   $("bgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.bgImage=r.result;save();render()};r.readAsDataURL(f)};
   $("setBgUrl").onclick=()=>{const v=$("bgUrl").value.trim();if(v){S.bgImage=v;save();render()}};
+  $("lockOwner").onclick=()=>{try{localStorage.removeItem("weddingOwner")}catch(e){}location.reload()};
   $("reset").onclick=()=>{if(confirm("Reset all changes?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 }
 if(S.bgImage===""&&false){} // placeholder kept minimal
